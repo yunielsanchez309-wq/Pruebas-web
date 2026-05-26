@@ -1,0 +1,493 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+}
+body {
+    background: #0a0a1a;
+    overflow: hidden;
+    font-family: 'Segoe UI', monospace;
+    touch-action: pan-x pan-y;
+}
+canvas {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.buff-container {
+    position: fixed;
+    top: 32px;
+    right: 10px;
+    display: inline-block;
+    gap: 8px;
+    z-index: 30;
+    max-width: 50%;
+}
+.buff-icon {
+    background: rgba(0,0,0,0.4);
+    border-radius: 12px;
+    padding: 0px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #ffaa6688;
+    backdrop-filter: blur(4px);
+    min-width: 50px;
+    text-align: center;
+}
+.buff-icon-emoji {
+    font-size: 24px;
+}
+.buff-timer {
+    font-size: 14px;
+    font-weight: bold;
+    color: #ffffff;
+    margin-top: 2px;
+    position:absolute;
+}
+
+#coordinates {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-family: monospace;
+    color: #ccddff;
+    z-index: 10;
+    pointer-events: none;
+}
+.stat-bars {
+    position: fixed;
+    top: 32px;
+    left: 8px;
+    width: 180px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 10;
+    pointer-events: none;
+}
+.stat-bar-container {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,0,0,0.5);
+    border-radius: 20px;
+    padding: 2px 6px;
+}
+.stat-label {
+    font-size: 14px;
+    font-weight: bold;
+}
+.stat-bar-bg {
+    flex: 1;
+    height: 12px;
+    background-color: #330000;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.stat-bar-fill {
+    height: 100%;
+    width: 100%;
+    transition: width 0.1s linear;
+}
+.health-fill { background: #ff6644; }
+.mana-fill { background: #4488ff; }
+
+.speed-display {
+    font-size: 11px;
+    text-align: center;
+    background: rgba(0,0,0,0.5);
+    border-radius: 12px;
+    padding: 2px;
+    margin-top: 6px;
+    color: #ccddff;
+    font-family: monospace;
+}
+
+#powerButtons {
+    position: fixed;
+    bottom: 10px;
+    right: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    z-index: 20;
+    pointer-events: none;
+    max-width: 50%;
+}
+.top-buttons {
+    display: flex;
+    gap: 10px;
+    pointer-events: auto;
+}
+.power-row {
+    display: flex;
+    gap: 8px;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    padding: 8px 12px;
+    border: 1px solid #aa88ff;
+    pointer-events: auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: calc(100vw - 20px);
+}
+.power-btn, .bag-button {
+    width: 60px;
+    height: 60px;
+    background: #2a2a4a;
+    border: 2px solid #aa88ff;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    cursor: pointer;
+    transition: 0.05s linear;
+    color: white;
+    font-weight: bold;
+    pointer-events: auto;
+    margin: 0;
+    touch-action: manipulation;
+}
+.power-btn span, .bag-button span {
+    font-size: 9px;
+    margin-top: 4px;
+}
+.power-btn:active, .bag-button:active {
+    transform: scale(0.94);
+}
+.power-btn.disabled, .bag-button.disabled {
+    opacity: 0.4;
+    filter: grayscale(0.6);
+    pointer-events: none;
+}
+.bag-button {
+    background: #4a2a6a;
+}
+
+@media (max-width: 600px) {
+    .power-btn, .bag-button {
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+    }
+    .power-btn span, .bag-button span {
+        font-size: 8px;
+    }
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    left: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.2s ease;
+}
+.modal-content {
+    background: #1a1a2e;
+    border: 2px solid #aa88ff;
+    border-radius: 24px;
+    padding: 10px;
+    width: 95%;
+    max-width: 500px;
+    max-height: 90%;
+    overflow-y: auto;
+    color: white;
+    position: relative;
+    margin: auto;
+}
+.close-modal {
+    position: sticky;
+    top: 0;
+    right: 0;
+    float: right;
+    font-size: 28px;
+    cursor: pointer;
+    background: #1a1a2e;
+    padding: 0 8px;
+    z-index: 101;
+}
+.inventory-grid, .equipment-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+}
+.slot {
+    background: #2a2a4a;
+    border-radius: 12px;
+    padding: 8px;
+    text-align: center;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.1s;
+    position: relative;
+}
+.slot:hover { background: #4a4a7a; }
+.equipment-grid .slot {
+    background: #2a4a2a;
+}
+.item-info-btn {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: #ffaa66;
+    color: #000;
+    border-radius: 10px;
+    width: 16px;
+    height: 16px;
+    font-size: 10px;
+    text-align: center;
+    cursor: pointer;
+    line-height: 16px;
+}
+.player-stats {
+    margin-top: 15px;
+    padding: 10px;
+    background: #2a2a4a;
+    border-radius: 12px;
+    font-size: 12px;
+    text-align: left;
+}
+.shop-tabs {
+    display: flex;
+    gap: 0;
+    margin: 10px 0;
+    border-bottom: 1px solid #aa88ff;
+}
+.shop-tab {
+    background: #2a2a4a;
+    border: none;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: 16px;
+    color: white;
+    border-radius: 12px 12px 0 0;
+    transition: 0.1s;
+}
+.shop-tab.active {
+    background: #aa66ff;
+    color: white;
+}
+.shop-panel {
+    margin-top: 10px;
+    max-height: 50vh;
+    overflow-y: auto;
+}
+.shop-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 15px 0;
+}
+.shop-item {
+    background: #2a2a4a;
+    border-radius: 16px;
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.shop-item button {
+    background: #aa66ff;
+    border: none;
+    padding: 5px 12px;
+    border-radius: 30px;
+    cursor: pointer;
+}
+.recent-item {
+    background: #4a2a4a;
+}
+#shopdivfixed{
+    position:fixed;
+    top:6px;
+    left:6px;
+}
+.shop-gold {
+    background: #2a2a4a;
+    border-radius: 20px;
+    padding: 8px 16px;
+    margin: 0px 0;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffdd88;
+    border: 1px solid #aa88ff;
+    display: inline-block;
+    width: auto;
+    align-self: center;
+}
+.inventory-gold {
+    background: #2a2a4a;
+    border-radius: 20px;
+    padding: 8px 16px;
+    margin: 10px 0;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffdd88;
+    border: 1px solid #aa88ff;
+    display: inline-block;
+    width: auto;
+    align-self: center;
+}
+.item-tooltip {
+    position: fixed;
+    background: #1a1a2e;
+    border: 1px solid #aa88ff;
+    padding: 8px 12px;
+    border-radius: 12px;
+    color: #ffdd99;
+    font-size: 12px;
+    max-width: 200px;
+    z-index: 200;
+    pointer-events: none;
+    backdrop-filter: blur(8px);
+}
+.xp-bar-container {
+    position: fixed;
+    bottom: 10px;
+    left: 0;
+    width: 100%;
+    height: 20px;
+    background: rgba(0,0,0,0.5);
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.xp-bar-bg {
+    width: 100%;
+    height: 14px;
+    background-color: #333;
+    border-radius: 7px;
+    overflow: hidden;
+    margin: 0 10px;
+}
+.xp-bar-fill {
+    height: 100%;
+    width: 0%;
+    background-color: #44aaff;
+    transition: width 0.2s linear;
+}
+.xp-text {
+    position: absolute;
+    font-size: 11px;
+    font-weight: bold;
+    color: white;
+    text-shadow: 1px 1px 0 black;
+    pointer-events: none;
+}
+.level-display {
+    position: fixed;
+    top: 3px;
+    right: 10px;
+    background: rgba(0,0,0,0.6);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #ffdd88;
+    font-family: monospace;
+    z-index: 10;
+    pointer-events: none;
+}
+.item-quantity {
+    position: absolute;
+    bottom: 2px;
+    right: 4px;
+    background: rgba(0,0,0,0.7);
+    color: #ffaa66;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 2px 4px;
+    border-radius: 8px;
+    min-width: 22px;
+    text-align: center;
+}
+.sell-stack-btn {
+    background: #aa6644 !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 5px 8px !important;
+    cursor: pointer !important;
+    font-weight: bold !important;
+    font-size: 11px !important;
+}
+.sell-stack-btn:active {
+    transform: scale(0.95);
+}
+.item-info-btn-shop, .item-info-btn-sell, .item-info-btn-recover, 
+.item-info-btn-inv, .item-info-btn-equip {
+    background: #ffaa66 !important;
+    border: none !important;
+    border-radius: 12px !important;
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 14px !important;
+    cursor: pointer !important;
+    color: #000 !important;
+    font-weight: bold !important;
+    transition: 0.1s !important;
+}
+.item-info-btn-shop:active, .item-info-btn-sell:active,
+.item-info-btn-recover:active, .item-info-btn-inv:active,
+.item-info-btn-equip:active {
+    transform: scale(0.95) !important;
+    background: #ff8844 !important;
+}
+.buy-btn, .sell-btn, .recover-btn {
+    background: #44aa66 !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 5px 12px !important;
+    cursor: pointer !important;
+    font-weight: bold !important;
+}
+.buy-btn:active, .sell-btn:active, .recover-btn:active {
+    transform: scale(0.95);
+}
+.shop-item button {
+    touch-action: manipulation;
+}
+/* Ajuste para tres botones en la fila superior */
+.top-buttons {
+    display: flex;
+    gap: 10px;
+    pointer-events: auto;
+}
+
+/* Asegurar que los botones tengan tamaño adecuado */
+#mapButton, #bagButton, #bookButton {
+    min-width: 60px;
+}
+
+@media (max-width: 600px) {
+    #mapButton, #bagButton, #bookButton {
+        min-width: 50px;
+    }
+    .top-buttons {
+        gap: 6px;
+    }
+}

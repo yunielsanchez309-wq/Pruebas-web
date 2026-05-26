@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Brujo: Mazmorras - Tiendas y Equipo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    
+    <div id="activeBuffContainer" class="buff-container" style="display: none;"></div>
+    
+    <div id="coordinates">🌎: x=0 | y=0</div>
+    <div class="stat-bars">
+        <div class="stat-bar-container">
+            <div class="stat-label">❤️</div>
+            <div class="stat-bar-bg"><div id="healthBarFill" class="stat-bar-fill health-fill"></div></div>
+        </div>
+        <div class="stat-bar-container">
+            <div class="stat-label">✨</div>
+            <div class="stat-bar-bg"><div id="manaBarFill" class="stat-bar-fill mana-fill"></div></div>
+        </div>
+        <div class="level-display" id="levelDisplay">Nivel 1</div>
+        <div class="xp-bar-container">
+            <div class="xp-bar-bg">
+                <div id="xpBarFill" class="xp-bar-fill"></div>
+            </div>
+            <div id="xpText" class="xp-text">0 / 100</div>
+        </div>
+        <div id="speedDisplay" class="speed-display">🏃 0.0</div>
+    </div>
+    
+    <div id="powerButtons">
+        <div class="top-buttons">
+            <button id="mapButton" class="bag-button">🗺️<span>MAPA</span></button>
+            <button id="bagButton" class="bag-button">🎒<span>EQUIPO</span></button>
+            <button id="bookButton" class="bag-button">📖<span>LIBRO</span></button>
+        </div>
+        <div class="power-row">
+            <button id="powerAOE" class="power-btn">💥<span>EXPLOSIÓN</span></button>
+            <button id="powerSingle" class="power-btn">⚡<span>RAYO</span></button>
+        </div>
+    </div>
+    
+    <div id="inventoryPanel" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeInventoryBtn">&times;</span>
+            <h3>📦 Inventario</h3>
+            <div id="inventoryGold" class="inventory-gold">🪙 500</div>
+            <div id="inventorySlots" class="inventory-grid"></div>
+            <h3>⚔️ Equipo</h3>
+            <div id="equipmentSlots" class="equipment-grid"></div>
+            <div id="playerStats" class="player-stats"></div>
+        </div>
+    </div>
+    
+    <div id="shopPanel" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeShopBtn">&times;</span>
+            <br>
+            <h3>🏪 Tienda del Vendedor</h3>
+             <div class="shop-tabs">
+                <button id="shopBuyTab" class="shop-tab active">Comprar</button>
+                <button id="shopSellTab" class="shop-tab">Vender</button>
+            </div>
+            <div id="shopBuyPanel" class="shop-panel active">
+                <div id="shopItemsList" class="shop-items"></div>
+            </div>
+            <div id="shopSellPanel" class="shop-panel" style="display: none;">
+                <h4>Tus items</h4>
+                <div id="shopInventoryList" class="shop-items"></div>
+                <h4>Últimos vendidos (recuperar +10%)</h4>
+                <div id="recentlySoldList" class="shop-items"></div>
+            </div>
+            <div id="shopdivfixed">    
+                <div id="shopGold" class="shop-gold">🪙 500</div>
+                <p id="shopMessage"></p>
+            </div>    
+        </div>
+    </div>
+    
+    <div id="itemInfoTooltip" class="item-tooltip" style="display:none;"></div>
+    
+    <script type="module" src="main.js"></script>
+</body>
+</html>
